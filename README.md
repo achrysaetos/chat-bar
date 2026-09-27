@@ -30,15 +30,20 @@ Type `/` to see the slash commands:
 
 | Command | Result |
 | --- | --- |
+| `/help` | List the commands |
 | `/clear` | Delete the conversation |
 | `/model` | Show the model. `/model <name>` sets it. |
 | `/reasoning` | Show the reasoning effort. `/reasoning <level>` sets it to `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. |
+| `/search` | Show web search. `/search on`, `/search auto` or `/search off` sets it. With search on, replies cite their sources. |
+| `/system` | Show the system prompt. `/system <text>` sets it and `/system clear` removes it. |
 
-The defaults are `qwen-3-8-27b` with `high` reasoning. Settings persist across launches. You can also set them from the shell:
+The defaults are `qwen-3-8-27b` with `high` reasoning, web search off, and no system prompt. Settings persist across launches. You can also set them from the shell:
 
 ```sh
 defaults write local.chat-bar model qwen-3-8-27b
 defaults write local.chat-bar effort high
+defaults write local.chat-bar search auto
+defaults write local.chat-bar system "Answer briefly."
 ```
 
 The conversation is saved to `~/Library/Application Support/ChatBar/history.json`.

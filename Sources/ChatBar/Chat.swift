@@ -7,6 +7,32 @@ struct Message: Identifiable, Codable {
     var text: String
 }
 
+/// Everything sent with a request besides the conversation. Each field persists under its own defaults key.
+struct Settings {
+    var model = "qwen-3-8-27b"
+    var effort = "high"
+    var search = "off"
+    var system = ""
+
+    private static let keys: [(String, WritableKeyPath<Settings, String>)] = [
+        ("model", \.model), ("effort", \.effort), ("search", \.search), ("system", \.system),
+    ]
+
+    static func load() -> Settings {
+        var settings = Settings()
+        for (key, path) in keys {
+            if let value = UserDefaults.standard.string(forKey: key) { settings[keyPath: path] = value }
+        }
+        return settings
+    }
+
+    func save(changedFrom old: Settings) {
+        for (key, path) in Self.keys where self[keyPath: path] != old[keyPath: path] {
+            UserDefaults.standard.set(self[keyPath: path], forKey: key)
+        }
+    }
+}
+
 @MainActor
 final class Chat: ObservableObject {
     enum Phase {
@@ -24,13 +50,8 @@ final class Chat: ObservableObject {
         return false
     }
 
-    private static let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
-
-    @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "qwen-3-8-27b" {
-        didSet { UserDefaults.standard.set(model, forKey: "model") }
-    }
-    @Published private(set) var effort = UserDefaults.standard.string(forKey: "effort") ?? "high" {
-        didSet { UserDefaults.standard.set(effort, forKey: "effort") }
+    @Published private(set) var settings = Settings.load() {
+        didSet { settings.save(changedFrom: oldValue) }
     }
     @Published private(set) var notice: String?
 
@@ -65,19 +86,36 @@ final class Chat: ObservableObject {
             clear()
             return nil
         case "model":
-            if let arg { model = arg }
-            return "Model: \(model)"
+            return set(\.model, to: arg, label: "Model")
         case "reasoning":
-            if let arg {
-                guard Self.efforts.contains(arg) else {
-                    return "Reasoning must be one of \(Self.efforts.joined(separator: ", "))"
-                }
-                effort = arg
-            }
-            return "Reasoning: \(effort)"
+            return set(\.effort, to: arg, label: "Reasoning", allowed: ["none", "minimal", "low", "medium", "high", "xhigh", "max"])
+        case "search":
+            return set(\.search, to: arg, label: "Web search", allowed: ["off", "on", "auto"])
+        case "system":
+            return set(\.system, to: arg == "clear" ? "" : arg, label: "System prompt")
+        case "help":
+            return """
+                /clear  Delete the conversation
+                /model <name>  Set the model, for example qwen-3-8-27b
+                /reasoning <level>  none, minimal, low, medium, high, xhigh or max
+                /search <mode>  Web search: off, on or auto (the model decides)
+                /system <text>  Instructions sent with every chat. /system clear removes them.
+                Leave out the value to see the current setting.
+                """
         default:
-            return "Unknown command. Try /clear, /model <name>, /reasoning <level>"
+            return "Unknown command. Type /help to see the commands."
         }
+    }
+
+    private func set(_ path: WritableKeyPath<Settings, String>, to value: String?, label: String, allowed: [String]? = nil) -> String {
+        if let value {
+            if let allowed, !allowed.contains(value) {
+                return "\(label) must be one of \(allowed.joined(separator: ", "))"
+            }
+            settings[keyPath: path] = value
+        }
+        let current = settings[keyPath: path]
+        return "\(label): \(current.isEmpty ? "none" : current)"
     }
 
     func retry() {
@@ -105,11 +143,10 @@ final class Chat: ObservableObject {
         let history = messages
         let reply = Message(role: .assistant, text: "")
         messages.append(reply)
-        let model = self.model
-        let effort = self.effort
+        let settings = self.settings
         phase = .streaming(Task {
             do {
-                try await Venice.stream(history, key: key, model: model, effort: effort) { delta in
+                try await Venice.stream(history, key: key, settings: settings) { delta in
                     guard let i = self.messages.firstIndex(where: { $0.id == reply.id }) else { return }
                     self.messages[i].text += delta
                 }

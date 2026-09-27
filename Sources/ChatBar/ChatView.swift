@@ -68,7 +68,8 @@ struct ChatView: View {
     private var hint: String? {
         guard chat.hasKey else { return "Your key is stored in the macOS Keychain." }
         if draft.hasPrefix("/") {
-            return "/clear   /model \(chat.model)   /reasoning \(chat.effort)"
+            let s = chat.settings
+            return "/help   /clear   /model \(s.model)   /reasoning \(s.effort)   /search \(s.search)   /system \(s.system.isEmpty ? "none" : "set")"
         }
         return chat.notice
     }

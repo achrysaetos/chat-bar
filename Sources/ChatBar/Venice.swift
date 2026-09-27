@@ -8,6 +8,8 @@ enum Venice {
     private struct Body: Encodable {
         struct Message: Encodable { let role: String, content: String }
         struct VeniceParameters: Encodable {
+            let enableWebSearch: String
+            let enableWebCitations: Bool
             let includeVeniceSystemPrompt = false
             let stripThinkingResponse = true
         }
@@ -15,7 +17,7 @@ enum Venice {
         let messages: [Message]
         let reasoningEffort: String
         let stream = true
-        let veniceParameters = VeniceParameters()
+        let veniceParameters: VeniceParameters
     }
 
     /// One streamed chunk, or an error body, which is `{"error": "..."}` both before and during a stream.
@@ -29,17 +31,19 @@ enum Venice {
     }
 
     @MainActor
-    static func stream(_ messages: [Message], key: String, model: String, effort: String, onDelta: (String) -> Void) async throws {
+    static func stream(_ messages: [Message], key: String, settings: Settings, onDelta: (String) -> Void) async throws {
         var request = URLRequest(url: URL(string: "https://api.venice.ai/api/v1/chat/completions")!, timeoutInterval: 300)
         request.httpMethod = "POST"
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         let encoder = JSONEncoder()
         encoder.keyEncodingStrategy = .convertToSnakeCase
+        let system = settings.system.isEmpty ? [] : [Body.Message(role: "system", content: settings.system)]
         request.httpBody = try encoder.encode(Body(
-            model: model,
-            messages: messages.map { Body.Message(role: $0.role.rawValue, content: $0.text) },
-            reasoningEffort: effort
+            model: settings.model,
+            messages: system + messages.map { Body.Message(role: $0.role.rawValue, content: $0.text) },
+            reasoningEffort: settings.effort,
+            veniceParameters: .init(enableWebSearch: settings.search, enableWebCitations: settings.search != "off")
         ))
 
         for attempt in 0... {
