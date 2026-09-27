@@ -15,17 +15,17 @@ enum OpenAI {
         let store = false
     }
 
-    private struct Event: Decodable {
+    /// `{"error": {"message": ...}}`, the shape of both an HTTP error body and a failed response.
+    private struct Failed: Decodable {
         struct Detail: Decodable { let message: String }
-        struct Response: Decodable { let error: Detail? }
+        let error: Detail?
+    }
+
+    private struct Event: Decodable {
         let type: String
         let delta: String?
         let message: String?
-        let response: Response?
-    }
-
-    private struct ErrorBody: Decodable {
-        let error: Event.Detail
+        let response: Failed?
     }
 
     @MainActor
@@ -52,7 +52,7 @@ enum OpenAI {
             }
             var data = Data()
             for try await byte in bytes { data.append(byte) }
-            let message = (try? JSONDecoder().decode(ErrorBody.self, from: data))?.error.message
+            let message = (try? JSONDecoder().decode(Failed.self, from: data))?.error?.message
             throw Failure(errorDescription: message ?? "HTTP \(status)")
         }
     }

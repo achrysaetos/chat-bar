@@ -24,7 +24,7 @@ final class Chat: ObservableObject {
         return false
     }
 
-    static let efforts = ["none", "low", "medium", "high", "xhigh", "max"]
+    private static let efforts = ["none", "low", "medium", "high", "xhigh", "max"]
 
     @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "gpt-6-luna" {
         didSet { UserDefaults.standard.set(model, forKey: "model") }
@@ -34,47 +34,50 @@ final class Chat: ObservableObject {
     }
     @Published private(set) var notice: String?
 
-    func setKey(_ key: String) {
-        let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !key.isEmpty else { return }
-        Keychain.save(key)
-        hasKey = true
-    }
-
     func forgetKey() {
         Keychain.delete()
         hasKey = false
     }
 
-    func submit(_ input: String) {
-        notice = nil
-        guard input.hasPrefix("/") else { return send(input) }
-        let parts = input.dropFirst().split(separator: " ", maxSplits: 1)
+    /// Handles Return in the field. Returns false when the input was not accepted, so the draft stays.
+    func submit(_ input: String) -> Bool {
+        let input = input.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !input.isEmpty else { return false }
+        if !hasKey {
+            Keychain.save(input)
+            hasKey = true
+        } else if input.hasPrefix("/") {
+            notice = run(input.dropFirst())
+        } else {
+            guard !isStreaming else { return false }
+            notice = nil
+            messages.append(Message(role: .user, text: input))
+            respond()
+        }
+        return true
+    }
+
+    private func run(_ command: Substring) -> String? {
+        let parts = command.split(separator: " ", maxSplits: 1)
         let arg = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : nil
         switch parts.first ?? "" {
         case "clear":
             clear()
+            return nil
         case "model":
             if let arg { model = arg }
-            notice = "Model: \(model)"
+            return "Model: \(model)"
         case "reasoning":
             if let arg {
                 guard Self.efforts.contains(arg) else {
-                    notice = "Reasoning must be one of \(Self.efforts.joined(separator: ", "))"
-                    return
+                    return "Reasoning must be one of \(Self.efforts.joined(separator: ", "))"
                 }
                 effort = arg
             }
-            notice = "Reasoning: \(effort)"
+            return "Reasoning: \(effort)"
         default:
-            notice = "Unknown command. Try /clear, /model <name>, /reasoning <level>"
+            return "Unknown command. Try /clear, /model <name>, /reasoning <level>"
         }
-    }
-
-    private func send(_ text: String) {
-        guard !isStreaming else { return }
-        messages.append(Message(role: .user, text: text))
-        respond()
     }
 
     func retry() {

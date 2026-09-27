@@ -61,18 +61,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     private func menu() -> NSMenu {
         let menu = NSMenu()
-        let login = NSMenuItem(title: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
+        menu.addItem(withTitle: "Clear Chat", action: #selector(clearChat), keyEquivalent: "").target = self
+        menu.addItem(withTitle: "Change API Key", action: #selector(forgetKey), keyEquivalent: "").target = self
+        let login = menu.addItem(withTitle: "Open at Login", action: #selector(toggleLogin), keyEquivalent: "")
+        login.target = self
         login.state = SMAppService.mainApp.status == .enabled ? .on : .off
-        for item in [
-            NSMenuItem(title: "Clear Chat", action: #selector(clearChat), keyEquivalent: ""),
-            NSMenuItem(title: "Change API Key", action: #selector(forgetKey), keyEquivalent: ""),
-            login,
-            .separator(),
-            NSMenuItem(title: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q"),
-        ] {
-            if item.action != #selector(NSApplication.terminate(_:)) { item.target = self }
-            menu.addItem(item)
-        }
+        menu.addItem(.separator())
+        menu.addItem(withTitle: "Quit", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         return menu
     }
 
@@ -95,8 +90,7 @@ final class Panel: NSPanel {
         hidesOnDeactivate = false
         isMovableByWindowBackground = true
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
-        let host = NSHostingView(rootView: content)
-        contentView = host
+        contentView = NSHostingView(rootView: content)
     }
 
     override var canBecomeKey: Bool { true }
@@ -133,7 +127,7 @@ final class Panel: NSPanel {
 @MainActor
 final class HotKey {
     private var ref: EventHotKeyRef?
-    fileprivate let action: () -> Void
+    private let action: () -> Void
 
     init(keyCode: UInt32, modifiers: UInt32, action: @escaping () -> Void) {
         self.action = action

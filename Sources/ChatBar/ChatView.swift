@@ -12,6 +12,7 @@ struct ChatView: View {
                 .textFieldStyle(.plain)
                 .font(.system(size: 20))
                 .focused($focused)
+                .onSubmit { if chat.submit(draft) { draft = "" } }
                 .padding(16)
             if let hint {
                 Text(hint)
@@ -21,7 +22,7 @@ struct ChatView: View {
                     .padding(.horizontal, 16)
                     .padding(.bottom, 12)
             }
-            if !chat.messages.isEmpty || !chat.hasKey {
+            if !chat.messages.isEmpty {
                 Divider()
                 transcript
             }
@@ -38,10 +39,8 @@ struct ChatView: View {
         if chat.hasKey {
             TextField("Ask anything", text: $draft, axis: .vertical)
                 .lineLimit(1...6)
-                .onSubmit(submit)
         } else {
             SecureField("Paste your OpenAI API key", text: $draft)
-                .onSubmit { chat.setKey(draft); draft = "" }
         }
     }
 
@@ -49,9 +48,6 @@ struct ChatView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 14) {
-                    if !chat.hasKey {
-                        Text("Your key is stored in the macOS Keychain.").foregroundStyle(.secondary)
-                    }
                     ForEach(chat.messages) { MessageRow(message: $0) }
                     if case .failed(let reason) = chat.phase {
                         HStack {
@@ -63,25 +59,18 @@ struct ChatView: View {
                 }
                 .padding(16)
             }
-            .frame(height: chat.hasKey ? 420 : 50)
+            .frame(height: 420)
             .onAppear { proxy.scrollTo("end") }
             .onChange(of: chat.messages.last?.text) { _ in proxy.scrollTo("end", anchor: .bottom) }
         }
     }
 
     private var hint: String? {
-        guard chat.hasKey else { return nil }
+        guard chat.hasKey else { return "Your key is stored in the macOS Keychain." }
         if draft.hasPrefix("/") {
             return "/clear   /model \(chat.model)   /reasoning \(chat.effort)"
         }
         return chat.notice
-    }
-
-    private func submit() {
-        let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, text.hasPrefix("/") || !chat.isStreaming else { return }
-        chat.submit(text)
-        draft = ""
     }
 }
 
