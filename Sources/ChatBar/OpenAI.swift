@@ -7,7 +7,9 @@ enum OpenAI {
 
     private struct Body: Encodable {
         struct Input: Encodable { let role: String, content: String }
+        struct Reasoning: Encodable { let effort: String }
         let model: String
+        let reasoning: Reasoning
         let input: [Input]
         let stream = true
         let store = false
@@ -27,13 +29,14 @@ enum OpenAI {
     }
 
     @MainActor
-    static func stream(_ messages: [Message], key: String, model: String, onDelta: (String) -> Void) async throws {
-        var request = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!, timeoutInterval: 60)
+    static func stream(_ messages: [Message], key: String, model: String, effort: String, onDelta: (String) -> Void) async throws {
+        var request = URLRequest(url: URL(string: "https://api.openai.com/v1/responses")!, timeoutInterval: 300)
         request.httpMethod = "POST"
         request.setValue("Bearer \(key)", forHTTPHeaderField: "Authorization")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.httpBody = try JSONEncoder().encode(Body(
             model: model,
+            reasoning: Body.Reasoning(effort: effort),
             input: messages.map { Body.Input(role: $0.role.rawValue, content: $0.text) }
         ))
 

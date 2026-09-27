@@ -25,7 +25,11 @@ final class Chat: ObservableObject {
     }
 
     private var model: String {
-        UserDefaults.standard.string(forKey: "model") ?? "gpt-5-mini"
+        UserDefaults.standard.string(forKey: "model") ?? "gpt-6-luna"
+    }
+
+    private var effort: String {
+        UserDefaults.standard.string(forKey: "effort") ?? "xhigh"
     }
 
     func setKey(_ key: String) {
@@ -72,9 +76,10 @@ final class Chat: ObservableObject {
         let reply = Message(role: .assistant, text: "")
         messages.append(reply)
         let model = self.model
+        let effort = self.effort
         phase = .streaming(Task {
             do {
-                try await OpenAI.stream(history, key: key, model: model) { delta in
+                try await OpenAI.stream(history, key: key, model: model, effort: effort) { delta in
                     guard let i = self.messages.firstIndex(where: { $0.id == reply.id }) else { return }
                     self.messages[i].text += delta
                 }

@@ -95,11 +95,28 @@ final class Panel: NSPanel {
         isMovableByWindowBackground = true
         collectionBehavior = [.canJoinAllSpaces, .fullScreenAuxiliary]
         let host = NSHostingView(rootView: content)
-        host.sizingOptions = .preferredContentSize
         contentView = host
     }
 
     override var canBecomeKey: Bool { true }
+
+    // An accessory app has no Edit menu, so the standard editing shortcuts have nothing to route through.
+    private static let editing: [String: Selector] = [
+        "x": #selector(NSText.cut(_:)),
+        "c": #selector(NSText.copy(_:)),
+        "v": #selector(NSText.paste(_:)),
+        "a": #selector(NSText.selectAll(_:)),
+        "z": Selector(("undo:")),
+    ]
+
+    override func performKeyEquivalent(with event: NSEvent) -> Bool {
+        if event.modifierFlags.intersection(.deviceIndependentFlagsMask) == .command,
+           let action = Self.editing[event.charactersIgnoringModifiers ?? ""],
+           NSApp.sendAction(action, to: nil, from: self) {
+            return true
+        }
+        return super.performKeyEquivalent(with: event)
+    }
 
     // Keep the top edge fixed when the content grows, the way Spotlight expands downward.
     override func setFrame(_ frameRect: NSRect, display flag: Bool) {
