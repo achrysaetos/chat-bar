@@ -34,10 +34,10 @@ Type `/` to see the slash commands:
 | `/model` | Show the model. `/model <name>` sets it. |
 | `/reasoning` | Show the reasoning effort. `/reasoning <level>` sets it to `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. |
 
-The defaults are `openai-gpt-6-luna` with `xhigh` reasoning. Settings persist across launches. You can also set them from the shell:
+The defaults are `qwen-3-8-27b` with `high` reasoning. Settings persist across launches. You can also set them from the shell:
 
 ```sh
-defaults write local.chat-bar model openai-gpt-6-luna
+defaults write local.chat-bar model qwen-3-8-27b
 defaults write local.chat-bar effort high
 ```
 

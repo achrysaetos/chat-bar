@@ -26,10 +26,10 @@ final class Chat: ObservableObject {
 
     private static let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 
-    @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "openai-gpt-6-luna" {
+    @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "qwen-3-8-27b" {
         didSet { UserDefaults.standard.set(model, forKey: "model") }
     }
-    @Published private(set) var effort = UserDefaults.standard.string(forKey: "effort") ?? "xhigh" {
+    @Published private(set) var effort = UserDefaults.standard.string(forKey: "effort") ?? "high" {
         didSet { UserDefaults.standard.set(effort, forKey: "effort") }
     }
     @Published private(set) var notice: String?
