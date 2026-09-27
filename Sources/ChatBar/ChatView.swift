@@ -13,6 +13,14 @@ struct ChatView: View {
                 .font(.system(size: 20))
                 .focused($focused)
                 .padding(16)
+            if let hint {
+                Text(hint)
+                    .font(.callout)
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 16)
+                    .padding(.bottom, 12)
+            }
             if !chat.messages.isEmpty || !chat.hasKey {
                 Divider()
                 transcript
@@ -61,10 +69,18 @@ struct ChatView: View {
         }
     }
 
+    private var hint: String? {
+        guard chat.hasKey else { return nil }
+        if draft.hasPrefix("/") {
+            return "/clear   /model \(chat.model)   /reasoning \(chat.effort)"
+        }
+        return chat.notice
+    }
+
     private func submit() {
         let text = draft.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, !chat.isStreaming else { return }
-        chat.send(text)
+        guard !text.isEmpty, text.hasPrefix("/") || !chat.isStreaming else { return }
+        chat.submit(text)
         draft = ""
     }
 }

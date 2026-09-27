@@ -24,13 +24,15 @@ final class Chat: ObservableObject {
         return false
     }
 
-    private var model: String {
-        UserDefaults.standard.string(forKey: "model") ?? "gpt-6-luna"
-    }
+    static let efforts = ["none", "low", "medium", "high", "xhigh", "max"]
 
-    private var effort: String {
-        UserDefaults.standard.string(forKey: "effort") ?? "xhigh"
+    @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "gpt-6-luna" {
+        didSet { UserDefaults.standard.set(model, forKey: "model") }
     }
+    @Published private(set) var effort = UserDefaults.standard.string(forKey: "effort") ?? "xhigh" {
+        didSet { UserDefaults.standard.set(effort, forKey: "effort") }
+    }
+    @Published private(set) var notice: String?
 
     func setKey(_ key: String) {
         let key = key.trimmingCharacters(in: .whitespacesAndNewlines)
@@ -44,7 +46,32 @@ final class Chat: ObservableObject {
         hasKey = false
     }
 
-    func send(_ text: String) {
+    func submit(_ input: String) {
+        notice = nil
+        guard input.hasPrefix("/") else { return send(input) }
+        let parts = input.dropFirst().split(separator: " ", maxSplits: 1)
+        let arg = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : nil
+        switch parts.first ?? "" {
+        case "clear":
+            clear()
+        case "model":
+            if let arg { model = arg }
+            notice = "Model: \(model)"
+        case "reasoning":
+            if let arg {
+                guard Self.efforts.contains(arg) else {
+                    notice = "Reasoning must be one of \(Self.efforts.joined(separator: ", "))"
+                    return
+                }
+                effort = arg
+            }
+            notice = "Reasoning: \(effort)"
+        default:
+            notice = "Unknown command. Try /clear, /model <name>, /reasoning <level>"
+        }
+    }
+
+    private func send(_ text: String) {
         guard !isStreaming else { return }
         messages.append(Message(role: .user, text: text))
         respond()
