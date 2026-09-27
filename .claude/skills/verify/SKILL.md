@@ -1,6 +1,6 @@
 ---
 name: verify
-description: Drive the real ChatBar macOS menu bar app (Option+Space floating chat panel over the OpenAI Responses API) and capture proof. Use after any change to Sources/ChatBar, before claiming a ChatBar feature works, or to reproduce a ChatBar bug.
+description: Drive the real ChatBar macOS menu bar app (Option+Space floating chat panel over the Venice chat completions API) and capture proof. Use after any change to Sources/ChatBar, before claiming a ChatBar feature works, or to reproduce a ChatBar bug.
 ---
 
 # Verify ChatBar
@@ -13,7 +13,7 @@ It must run in a macOS shell on the user's Mac. A Linux VM or container cannot b
 
 - Xcode or the Command Line Tools (`swift`, `codesign`).
 - The terminal running the driver needs Accessibility (System Events keystrokes) and Screen Recording (`screencapture`) in System Settings > Privacy & Security. `doctor` reports the Accessibility grant. A screenshot showing only the wallpaper means Screen Recording is missing.
-- An OpenAI key in the Keychain (service `chat-bar`, account `openai`) for anything that talks to the API. Never print it. `security find-generic-password -s chat-bar -a openai` without `-w` checks for it safely.
+- A Venice key in the Keychain (service `chat-bar`, account `venice`) for anything that talks to the API. Never print it. `security find-generic-password -s chat-bar -a venice` without `-w` checks for it safely.
 
 ## Isolation
 
@@ -59,7 +59,7 @@ A proof has these parts:
 - It drives the real user path (hotkey, icon, keystrokes). Calling Swift internals or editing `history.json` by hand proves nothing.
 - It captures the action and the resulting state: the `ask-streaming` screenshot plus the `ask-done` one, not just the last frame.
 - It checks the side effect. A completed reply shows up in `history.json` (the `ask` and `history` commands read it), and a Keychain change shows up in `security find-generic-password`.
-- It uses the real OpenAI API. There is no mock. A reply costs a few tokens, so keep questions short ("Reply with the word pong").
+- It uses the real Venice API. There is no mock. A reply costs a few tokens, so keep questions short ("Reply with the word pong").
 
 Read the screenshots with your image viewer before claiming anything. A command exiting 0 only means the keystrokes were sent.
 

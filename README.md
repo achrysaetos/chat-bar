@@ -1,6 +1,6 @@
 # ChatBar
 
-A macOS menu bar app for chatting with OpenAI models. Press Option+Space and a floating panel opens near the top of the screen, like Spotlight. Replies stream in as they arrive.
+A macOS menu bar app for chatting with models through the [Venice API](https://docs.venice.ai). Press Option+Space and a floating panel opens near the top of the screen, like Spotlight. Replies stream in as they arrive.
 
 ## Quickstart
 
@@ -12,7 +12,7 @@ open build/ChatBar.app
 ```
 
 1. Press Option+Space, or click the speech bubble in the menu bar.
-2. Paste your OpenAI API key and press Return. The key is stored in the macOS Keychain.
+2. Paste your Venice API key and press Return. The key is stored in the macOS Keychain.
 3. Type a question and press Return.
 
 To start ChatBar automatically, right-click the menu bar icon and choose Open at Login. Because the build is signed ad hoc, macOS asks for Keychain access again after each rebuild. Choose Always Allow.
@@ -32,12 +32,12 @@ Type `/` to see the slash commands:
 | --- | --- |
 | `/clear` | Delete the conversation |
 | `/model` | Show the model. `/model <name>` sets it. |
-| `/reasoning` | Show the reasoning effort. `/reasoning <level>` sets it to `none`, `low`, `medium`, `high`, `xhigh`, or `max`. |
+| `/reasoning` | Show the reasoning effort. `/reasoning <level>` sets it to `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. |
 
-The defaults are `gpt-6-luna` with `xhigh` reasoning. Settings persist across launches. You can also set them from the shell:
+The defaults are `openai-gpt-6-luna` with `xhigh` reasoning. Settings persist across launches. You can also set them from the shell:
 
 ```sh
-defaults write local.chat-bar model gpt-6-luna
+defaults write local.chat-bar model openai-gpt-6-luna
 defaults write local.chat-bar effort high
 ```
 
@@ -52,7 +52,7 @@ The source is in `Sources/ChatBar`. The package has no dependencies.
 | `App.swift` | Menu bar icon, floating panel, global hotkey |
 | `Chat.swift` | Conversation state, slash commands, persistence |
 | `ChatView.swift` | SwiftUI interface |
-| `OpenAI.swift` | Streaming client for the Responses API |
+| `Venice.swift` | Streaming client for Venice chat completions |
 | `Keychain.swift` | API key storage |
 
 To verify a change, drive the real app with the verify skill in `.claude/skills/verify`. Start with `chatbar.sh launch` and `chatbar.sh doctor`. See the skill's `SKILL.md` for the full procedure.

@@ -40,7 +40,7 @@ struct ChatView: View {
             TextField("Ask anything", text: $draft, axis: .vertical)
                 .lineLimit(1...6)
         } else {
-            SecureField("Paste your OpenAI API key", text: $draft)
+            SecureField("Paste your Venice API key", text: $draft)
         }
     }
 

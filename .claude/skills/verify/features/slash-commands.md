@@ -6,7 +6,7 @@ Typing `/` in the field shows a hint line with the commands and the current sett
 
 - `/clear` empties the transcript and `history.json`, and the panel collapses to the field.
 - `/model` shows the current model. `/model <name>` sets it and saves it to the `model` default.
-- `/reasoning` shows the current effort. `/reasoning <level>` sets it when the level is one of none, low, medium, high, xhigh, max, and saves it to the `effort` default. Any other level shows an error and changes nothing.
+- `/reasoning` shows the current effort. `/reasoning <level>` sets it when the level is one of none, minimal, low, medium, high, xhigh, max, and saves it to the `effort` default. Any other level shows an error and changes nothing.
 - An unknown command shows a usage line and sends nothing.
 - Commands work while a reply is streaming. Plain messages don't.
 

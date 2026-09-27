@@ -1,12 +1,12 @@
 # API key entry
 
-With no key in the Keychain the text field becomes a secure field ("Paste your OpenAI API key") with a note under it. Pressing Return stores the key and switches to the chat field.
+With no key in the Keychain the text field becomes a secure field ("Paste your Venice API key") with a note under it. Pressing Return stores the key and switches to the chat field.
 
 ## Sub-features
 
 - First run with no key shows the secure field.
 - Cmd+V pastes into the field. The app has no Edit menu, so `Panel.performKeyEquivalent` handles Cmd+X/C/V/A/Z.
-- Return saves the key to the Keychain (service `chat-bar`, account `openai`).
+- Return saves the key to the Keychain (service `chat-bar`, account `venice`).
 - Change API Key in the right-click menu deletes the key and shows the field again.
 
 ## How to get to it (user POV)
@@ -19,7 +19,7 @@ This deletes the user's real key, so only drive it when the user asks and can pa
 
 ```sh
 chatbar.sh menu "Change API Key"
-security find-generic-password -s chat-bar -a openai >/dev/null 2>&1 || echo "key removed"
+security find-generic-password -s chat-bar -a venice >/dev/null 2>&1 || echo "key removed"
 chatbar.sh open          # expect the secure field in open-*.png
 ```
 

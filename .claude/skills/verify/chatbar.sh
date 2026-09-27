@@ -56,7 +56,7 @@ case "${1:-}" in
     ours && echo "ok: our ChatBar pid $(cat "$STATE/pid") ($(ps -p "$(cat "$STATE/pid")" -o command=))" || echo "FAIL: our instance is not running"
     echo "info: ChatBar processes: $(pgrep -x ChatBar | tr '\n' ' ')"
     if [ -f "$BIN" ] && [ -z "$(find "$ROOT/Sources" "$ROOT/Package.swift" -newer "$BIN")" ]; then echo "ok: build is newer than Sources/"; else echo "WARN: Sources/ changed since the last build. Relaunch."; fi
-    security find-generic-password -s chat-bar -a openai >/dev/null 2>&1 && echo "ok: API key in Keychain" || echo "WARN: no API key. The panel shows the key field."
+    security find-generic-password -s chat-bar -a venice >/dev/null 2>&1 && echo "ok: API key in Keychain" || echo "WARN: no API key. The panel shows the key field."
     se 'name of first process' >/dev/null 2>&1 && echo "ok: Accessibility granted" || echo "FAIL: grant Accessibility to this terminal (System Settings > Privacy & Security)"
     echo "info: history has $(count) messages"
     ;;

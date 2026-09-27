@@ -24,9 +24,9 @@ final class Chat: ObservableObject {
         return false
     }
 
-    private static let efforts = ["none", "low", "medium", "high", "xhigh", "max"]
+    private static let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
 
-    @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "gpt-6-luna" {
+    @Published private(set) var model = UserDefaults.standard.string(forKey: "model") ?? "openai-gpt-6-luna" {
         didSet { UserDefaults.standard.set(model, forKey: "model") }
     }
     @Published private(set) var effort = UserDefaults.standard.string(forKey: "effort") ?? "xhigh" {
@@ -109,7 +109,7 @@ final class Chat: ObservableObject {
         let effort = self.effort
         phase = .streaming(Task {
             do {
-                try await OpenAI.stream(history, key: key, model: model, effort: effort) { delta in
+                try await Venice.stream(history, key: key, model: model, effort: effort) { delta in
                     guard let i = self.messages.firstIndex(where: { $0.id == reply.id }) else { return }
                     self.messages[i].text += delta
                 }

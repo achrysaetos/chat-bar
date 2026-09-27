@@ -5,7 +5,7 @@ enum Keychain {
     private static let base: [String: Any] = [
         kSecClass as String: kSecClassGenericPassword,
         kSecAttrService as String: "chat-bar",
-        kSecAttrAccount as String: "openai",
+        kSecAttrAccount as String: "venice",
     ]
 
     static func read() -> String? {
