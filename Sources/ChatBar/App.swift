@@ -11,7 +11,8 @@ enum ChatBarApp {
         let delegate = AppDelegate()
         app.delegate = delegate
         app.setActivationPolicy(.accessory)
-        app.run()
+        // NSApplication holds its delegate weakly, and Swift may release a local after its last use.
+        withExtendedLifetime(delegate) { app.run() }
     }
 }
 
