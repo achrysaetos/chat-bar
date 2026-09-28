@@ -1,6 +1,6 @@
 # Open and dismiss the panel
 
-The panel is a 640-point wide rounded panel near the top of the screen under the mouse. It shows one text field ("Ask anything") and, once there are messages, a 420-point transcript under it.
+The panel is a 640-point wide rounded panel near the top of the screen under the mouse. It shows one text field ("Ask anything"), a row of controls, and, once there are messages, a transcript that grows with the conversation up to 60% of the screen height.
 
 ## Sub-features
 

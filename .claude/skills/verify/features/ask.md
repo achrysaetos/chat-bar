@@ -5,7 +5,10 @@ The core loop. The user types, presses Return, and watches the assistant reply s
 ## Sub-features
 
 - Return sends. Empty or whitespace-only input does nothing.
-- The reply streams, starting as a spinner and growing as text arrives.
+- The reply streams, starting as a spinner (or a "Thinking…" row for reasoning models) and growing as text arrives.
+- Clicking "Thinking…" or "Thoughts" expands the reasoning.
+- Scrolling up during a stream stays put. Scrolling back to the bottom follows the stream again.
+- Your messages sit in light gray bubbles on the right. Replies start without blank lines above them.
 - The transcript auto-scrolls to the bottom.
 - Inline Markdown (bold, code, links) renders in replies.
 - Replies persist across quit and relaunch.

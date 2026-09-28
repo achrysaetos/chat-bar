@@ -7,4 +7,4 @@ One file per user-facing feature. Each lists the ways to reach it, the driver co
 - [cancel.md](cancel.md). Stop a streaming reply with Esc.
 - [api-key.md](api-key.md). First-run key entry and Change API Key.
 - [status-menu.md](status-menu.md). The right-click menu (Clear Chat, Change API Key, Open at Login, Quit).
-- [slash-commands.md](slash-commands.md). /clear, /model and /reasoning typed into the field.
+- [controls.md](controls.md). Model, reasoning, search, instructions and new chat, plus the 5 minute fresh start.

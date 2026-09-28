@@ -5,14 +5,32 @@ struct Message: Identifiable, Codable {
     var id = UUID()
     let role: Role
     var text: String
+    var reasoning: String?
+
+    /// Reasoning arrives as `reasoning_content`, or inside a `<think>` block at the start of the text.
+    var parts: (thinking: String, answer: String) {
+        var thinking = reasoning ?? ""
+        var answer = Substring(text)
+        if let close = answer.range(of: "</think>") {
+            thinking += answer[..<close.lowerBound].replacingOccurrences(of: "<think>", with: "")
+            answer = answer[close.upperBound...]
+        } else if let open = answer.range(of: "<think>") {
+            thinking += answer[open.upperBound...]
+            answer = answer[..<open.lowerBound]
+        }
+        return (thinking.trimmingCharacters(in: .whitespacesAndNewlines), answer.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
 }
 
 /// Everything sent with a request besides the conversation. Each field persists under its own defaults key.
 struct Settings {
     var model = "qwen-3-8-27b"
-    var effort = "high"
+    var effort = "medium"
     var search = "off"
     var system = ""
+
+    static let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
+    static let searchModes = [("off", "Search off"), ("auto", "Auto search"), ("on", "Search on")]
 
     private static let keys: [(String, WritableKeyPath<Settings, String>)] = [
         ("model", \.model), ("effort", \.effort), ("search", \.search), ("system", \.system),
@@ -50,10 +68,27 @@ final class Chat: ObservableObject {
         return false
     }
 
-    @Published private(set) var settings = Settings.load() {
+    @Published var settings = Settings.load() {
         didSet { settings.save(changedFrom: oldValue) }
     }
-    @Published private(set) var notice: String?
+    @Published private(set) var models: [String] = []
+
+    private static let idleLimit: TimeInterval = 5 * 60
+    private var lastSeen = (try? Chat.file.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate ?? .distantPast
+
+    func markSeen() {
+        lastSeen = .now
+    }
+
+    /// Opens to an empty chat when the panel has not been used for a while, the way Spotlight starts blank.
+    func startFreshIfIdle() {
+        if !isStreaming, Date.now.timeIntervalSince(lastSeen) > Self.idleLimit, !messages.isEmpty { clear() }
+    }
+
+    func loadModels() {
+        guard models.isEmpty, let key = Keychain.read() else { return }
+        Task { models = (try? await Venice.models(key: key)) ?? [] }
+    }
 
     func forgetKey() {
         Keychain.delete()
@@ -67,55 +102,12 @@ final class Chat: ObservableObject {
         if !hasKey {
             Keychain.save(input)
             hasKey = true
-        } else if input.hasPrefix("/") {
-            notice = run(input.dropFirst())
         } else {
             guard !isStreaming else { return false }
-            notice = nil
             messages.append(Message(role: .user, text: input))
             respond()
         }
         return true
-    }
-
-    private func run(_ command: Substring) -> String? {
-        let parts = command.split(separator: " ", maxSplits: 1)
-        let arg = parts.count > 1 ? parts[1].trimmingCharacters(in: .whitespaces) : nil
-        switch parts.first ?? "" {
-        case "clear":
-            clear()
-            return nil
-        case "model":
-            return set(\.model, to: arg, label: "Model")
-        case "reasoning":
-            return set(\.effort, to: arg, label: "Reasoning", allowed: ["none", "minimal", "low", "medium", "high", "xhigh", "max"])
-        case "search":
-            return set(\.search, to: arg, label: "Web search", allowed: ["off", "on", "auto"])
-        case "system":
-            return set(\.system, to: arg == "clear" ? "" : arg, label: "System prompt")
-        case "help":
-            return """
-                /clear  Delete the conversation
-                /model <name>  Set the model, for example qwen-3-8-27b
-                /reasoning <level>  none, minimal, low, medium, high, xhigh or max
-                /search <mode>  Web search: off, on or auto (the model decides)
-                /system <text>  Instructions sent with every chat. /system clear removes them.
-                Leave out the value to see the current setting.
-                """
-        default:
-            return "Unknown command. Type /help to see the commands."
-        }
-    }
-
-    private func set(_ path: WritableKeyPath<Settings, String>, to value: String?, label: String, allowed: [String]? = nil) -> String {
-        if let value {
-            if let allowed, !allowed.contains(value) {
-                return "\(label) must be one of \(allowed.joined(separator: ", "))"
-            }
-            settings[keyPath: path] = value
-        }
-        let current = settings[keyPath: path]
-        return "\(label): \(current.isEmpty ? "none" : current)"
     }
 
     func retry() {
@@ -148,13 +140,14 @@ final class Chat: ObservableObject {
             do {
                 try await Venice.stream(history, key: key, settings: settings) { delta in
                     guard let i = self.messages.firstIndex(where: { $0.id == reply.id }) else { return }
-                    self.messages[i].text += delta
+                    self.messages[i].text += delta.content ?? ""
+                    if let reasoning = delta.reasoningContent { self.messages[i].reasoning = (self.messages[i].reasoning ?? "") + reasoning }
                 }
                 phase = .idle
             } catch {
                 phase = Task.isCancelled ? .idle : .failed(error.localizedDescription)
             }
-            messages.removeAll { $0.id == reply.id && $0.text.isEmpty }
+            messages.removeAll { $0.id == reply.id && $0.parts.answer.isEmpty }
             save()
         })
     }

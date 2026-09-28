@@ -23,25 +23,26 @@ To start ChatBar automatically, right-click the menu bar icon and choose Open at
 | --- | --- |
 | Option+Space or click the icon | Show or hide the panel |
 | Return | Send the message |
-| Esc | Stop a streaming reply, or close the panel |
+| Esc | Stop a streaming reply, close the instructions editor, or close the panel |
 | Right-click the icon | Clear Chat, Change API Key, Open at Login, Quit |
 
-Type `/` to see the slash commands:
+The row of controls under the field sets how ChatBar asks:
 
-| Command | Result |
+| Control | Result |
 | --- | --- |
-| `/help` | List the commands |
-| `/clear` | Delete the conversation |
-| `/model` | Show the model. `/model <name>` sets it. |
-| `/reasoning` | Show the reasoning effort. `/reasoning <level>` sets it to `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max`. |
-| `/search` | Show web search. `/search on`, `/search auto` or `/search off` sets it. With search on, replies cite their sources. |
-| `/system` | Show the system prompt. `/system <text>` sets it and `/system clear` removes it. |
+| Model | Pick any Venice text model. The list loads from Venice when the panel opens. |
+| Reasoning | `none`, `minimal`, `low`, `medium`, `high`, `xhigh`, or `max` |
+| Search | Off, auto (the model decides), or on. |
+| Instructions | A system prompt sent with every chat. It turns darker when set. Return or Esc closes the editor. |
+| New chat | Delete the conversation |
 
-The defaults are `qwen-3-8-27b` with `high` reasoning, web search off, and no system prompt. Settings persist across launches. You can also set them from the shell:
+When a model reasons, a Thinking row above the reply expands to show the reasoning. ChatBar starts a new chat when the panel has not been used for 5 minutes.
+
+The defaults are `qwen-3-8-27b` with `medium` reasoning, web search off, and no system prompt. Settings persist across launches. You can also set them from the shell:
 
 ```sh
 defaults write local.chat-bar model qwen-3-8-27b
-defaults write local.chat-bar effort high
+defaults write local.chat-bar effort medium
 defaults write local.chat-bar search auto
 defaults write local.chat-bar system "Answer briefly."
 ```
@@ -55,7 +56,7 @@ The source is in `Sources/ChatBar`. The package has no dependencies.
 | File | Contents |
 | --- | --- |
 | `App.swift` | Menu bar icon, floating panel, global hotkey |
-| `Chat.swift` | Conversation state, slash commands, persistence |
+| `Chat.swift` | Conversation state, settings, persistence |
 | `ChatView.swift` | SwiftUI interface |
 | `Venice.swift` | Streaming client for Venice chat completions |
 | `Keychain.swift` | API key storage |
