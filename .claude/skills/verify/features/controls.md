@@ -1,6 +1,6 @@
 # Controls row
 
-Under the text field sits a row of small controls: model, reasoning, search, Instructions, and New chat on the right. They replace the old slash commands. Typing `/` now sends a normal message.
+Under the text field sits a row of small controls: model, reasoning, search, Instructions, and New chat on the right.
 
 ## Sub-features
 
@@ -17,20 +17,25 @@ Open the panel and click a control.
 
 ## Driving it with chatbar.sh
 
-System Events can click the controls by their titles, but SwiftUI menus in a borderless panel are awkward to reach. Use screenshots as the proof and `defaults read local.chat-bar` for the saved values.
+The menus are reached by their current titles with `pick`. The saved values are the proof, read with `defaults read local.chat-bar`. `cleanup` restores the user's settings, so no manual reset is needed.
 
 ```sh
 chatbar.sh open                         # the row shows the model, Medium, Search off, Instructions, New chat
-# click Reasoning, pick Low; then:
+chatbar.sh pick "Medium" "Low"          # panel: visible (the menu did not close the panel)
 defaults read local.chat-bar effort     # low
-# click Instructions, type "Always answer in French.", press Return
-chatbar.sh ask "Reply with the word pong"   # reply is in French
-defaults delete local.chat-bar effort; defaults delete local.chat-bar system
+chatbar.sh pick "Search off" "Search auto"
+defaults read local.chat-bar search     # auto
 ```
 
-Fresh-chat proof: `chatbar.sh ask "hi"`, press Esc to close the panel, wait 5 minutes, then `chatbar.sh open`. The transcript must be empty and `chatbar.sh history` must say `messages: 0`.
+Model list: with the panel open, `osascript -e 'tell application "System Events" to tell process "ChatBar" to click menu button "<model>" of group 1 of window 1'` opens the menu, and `count menu items of menu 1` of that button is well over 1 when the list loaded (128 on 2026-09-28). Press Esc to close the menu.
+
+Instructions: in one command, `chatbar.sh open`, click `button 1 of group 1 of window 1`, and check that `count text fields of group 1 of window 1` went from 1 to 2. The editor has focus and holds the user's real prompt, so press Cmd+A before typing `Always answer in French.`, then Return. `defaults read local.chat-bar system` shows the text and the field count is back to 1. Then `chatbar.sh ask "Say hello in one word"` must reply `Bonjour`. Do not ask for "pong", which is the same word in French.
+
+New chat: click `button 2 of group 1 of window 1`. `chatbar.sh history` says `messages: 0`, and the button's `enabled` is false.
+
+Fresh-chat proof: the idle clock starts at the modification time of `history.json` when the app launches, so a relaunch avoids waiting 5 minutes. Run `chatbar.sh ask "Reply with the word pong"`, then `kill $(cat .verify-state/pid)`, then `touch -t $(date -v-10M +%Y%m%d%H%M.%S) ~/Library/Application\ Support/ChatBar/history.json`, and relaunch with `build/ChatBar.app/Contents/MacOS/ChatBar > .verify-state/app.log 2>&1 & echo $! > .verify-state/pid`. `chatbar.sh history` still says 2 messages, then `chatbar.sh open`, and `history` says `messages: 0`.
 
 ## Gotchas
 
 - Clicking a control must not close the panel. If a menu makes the panel lose key, it hides, which would be a bug.
-- The settings live in the user's real `local.chat-bar` defaults. Delete or restore them after a run.
+- The settings live in the user's real `local.chat-bar` defaults. `launch` backs them up and `cleanup` restores them. If a run skipped `launch`, back them up yourself with `defaults export local.chat-bar <file>` first.

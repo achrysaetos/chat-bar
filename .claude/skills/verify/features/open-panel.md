@@ -17,15 +17,17 @@ Press Option+Space, or click the speech bubble in the menu bar. Press it again, 
 ## Driving it with chatbar.sh
 
 ```sh
-chatbar.sh open          # expect the panel in open-*.png
-chatbar.sh key esc       # expect no panel in key-esc-*.png
-chatbar.sh click-icon    # expect the panel again
-chatbar.sh click-icon    # expect it gone (this is the known risk below)
+chatbar.sh open          # panel: visible, and the panel in open-*.png
+chatbar.sh key hotkey    # panel: hidden (Option+Space toggles off)
+chatbar.sh key hotkey    # panel: visible
+chatbar.sh key esc       # panel: hidden
+chatbar.sh click-icon    # panel: visible
+chatbar.sh click-icon    # panel: hidden
 ```
 
 Focus proof: after `open`, `osascript -e 'tell application "System Events" to keystroke "hi"'` then `shot focus`. The text must show in the field.
 
 ## Gotchas
 
-- Clicking the icon while the panel is open may hide it on resign-key and then reopen it on the click. The last `click-icon` screenshot decides this.
+- Clicking the icon while the panel is open hides it (observed on macOS 26.6). If `click-icon` ever reports `panel: visible` twice in a row, the resign-key hide and the click are racing.
 - Another app holding Option+Space (the ChatGPT desktop app does) swallows the hotkey. If `open` shows nothing but `click-icon` works, check for that before blaming the code.

@@ -15,7 +15,9 @@ Launch with no key, or right-click the icon and choose Change API Key.
 
 ## Driving it with chatbar.sh
 
-This deletes the user's real key, so only drive it when the user asks and can paste the key back, or when the key is available to you without printing it.
+Cmd+V can be proven without touching the key. Save the clipboard with `pbpaste`, `pbcopy` a probe string, run `chatbar.sh open`, press Cmd+V, and read `value of text field 1 of group 1 of window 1`. Press Cmd+A and Delete, then restore the clipboard.
+
+The rest deletes the user's real key, so only drive it when the user asks and can paste the key back, or when the key is available to you without printing it.
 
 ```sh
 chatbar.sh menu "Change API Key"
