@@ -234,19 +234,12 @@ private struct MessageRow: View {
                     Thinking(text: parts.thinking, active: active && parts.answer.isEmpty)
                 }
                 if !parts.answer.isEmpty {
-                    Text(markdown(parts.answer))
-                        .textSelection(.enabled)
-                        .lineSpacing(3)
+                    Markdown(parts.answer)
                 } else if parts.thinking.isEmpty {
                     ProgressView().controlSize(.small)
                 }
             }
         }
-    }
-
-    private func markdown(_ text: String) -> AttributedString {
-        let options = AttributedString.MarkdownParsingOptions(interpretedSyntax: .inlineOnlyPreservingWhitespace)
-        return (try? AttributedString(markdown: text, options: options)) ?? AttributedString(text)
     }
 }
 

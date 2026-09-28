@@ -58,6 +58,7 @@ The source is in `Sources/ChatBar`. The package has no dependencies.
 | `App.swift` | Menu bar icon, floating panel, global hotkey |
 | `Chat.swift` | Conversation state, settings, persistence |
 | `ChatView.swift` | SwiftUI interface |
+| `Markdown.swift` | Renders replies: headings, lists, code blocks, quotes, tables |
 | `Venice.swift` | Streaming client for Venice chat completions |
 | `Keychain.swift` | API key storage |
 

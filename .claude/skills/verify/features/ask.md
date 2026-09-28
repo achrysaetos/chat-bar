@@ -10,7 +10,7 @@ The core loop. The user types, presses Return, and watches the assistant reply s
 - Scrolling up during a stream stays put. Scrolling back to the bottom follows the stream again.
 - Your messages sit in light gray bubbles on the right. Replies start without blank lines above them.
 - The transcript auto-scrolls to the bottom.
-- Inline Markdown (bold, code, links) renders in replies.
+- Markdown renders in replies: bold, italic, inline code and links, plus headings, bulleted and numbered lists (nested ones indent), block quotes, code blocks in a gray box with a copy button on hover, and tables. Try "Show a heading, a nested list, a code block and a 2x2 table".
 - Replies persist across quit and relaunch.
 - API errors show inline in red with a Retry button.
 
