@@ -6,7 +6,7 @@ Under the text field sits a row of small controls: model, reasoning, search, Ins
 
 - The model menu lists every Venice text model, loaded from `GET /models?type=text` when the panel becomes key. The current model is always listed, even if the request fails. Picking one saves it to the `model` default.
 - The reasoning menu picks one of none, minimal, low, medium, high, xhigh, max and saves it to the `effort` default.
-- The search menu picks Search off, Auto search, or Search on and saves `off`, `auto` or `on` to the `search` default. The control turns from gray to the primary text color when search is not off.
+- The search menu picks Search off, Search on, or Search auto and saves `off`, `auto` or `on` to the `search` default. The control turns from gray to the primary text color when search is not off.
 - Instructions opens an inline field under the row. Text saves to the `system` default as you type. Return or Esc closes it. The control uses the primary text color while instructions are set.
 - New chat empties the transcript and `history.json`, and is disabled when the chat is empty.
 - After 5 minutes without the panel in use, the next open starts an empty chat. The clock starts when the panel loses key, and at launch it is the modification time of `history.json`.

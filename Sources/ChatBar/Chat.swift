@@ -30,7 +30,7 @@ struct Settings {
     var system = ""
 
     static let efforts = ["none", "minimal", "low", "medium", "high", "xhigh", "max"]
-    static let searchModes = [("off", "Search off"), ("auto", "Auto search"), ("on", "Search on")]
+    static let searchModes = [("off", "Search off"), ("on", "Search on"), ("auto", "Search auto")]
 
     private static let keys: [(String, WritableKeyPath<Settings, String>)] = [
         ("model", \.model), ("effort", \.effort), ("search", \.search), ("system", \.system),

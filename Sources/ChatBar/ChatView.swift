@@ -5,13 +5,19 @@ struct ChatView: View {
     let dismiss: () -> Void
     @State private var draft = ""
     @State private var editingInstructions = false
+    @State private var headerHeight: CGFloat = 0
     @State private var contentHeight: CGFloat = 0
     @State private var atBottom = true
     @FocusState private var focus: Focus?
 
     private enum Focus { case draft, instructions }
     private static let shape = RoundedRectangle(cornerRadius: 16, style: .continuous)
-    private static let maxTranscriptHeight = (NSScreen.main?.visibleFrame.height ?? 900) * 0.6
+    private static let width: CGFloat = 640
+
+    /// The transcript scrolls once the whole panel would be taller than it is wide.
+    private var maxTranscriptHeight: CGFloat {
+        max(Self.width - headerHeight - 1, 160)
+    }
 
     var body: some View {
         VStack(spacing: 0) {
@@ -32,12 +38,13 @@ struct ChatView: View {
                 }
             }
             .padding(16)
+            .onHeightChange { headerHeight = $0 }
             if !chat.messages.isEmpty {
                 Divider().opacity(0.6)
                 transcript
             }
         }
-        .frame(width: 640)
+        .frame(width: Self.width)
         .background(.regularMaterial, in: Self.shape)
         .overlay(Self.shape.strokeBorder(.white.opacity(0.12)))
         .tint(.primary)
@@ -144,15 +151,11 @@ struct ChatView: View {
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .padding(18)
                 .id("content")
-                .background(GeometryReader { geometry in
-                    Color.clear
-                        .onAppear { contentHeight = geometry.size.height }
-                        .onChange(of: geometry.size.height) { contentHeight = $0 }
-                })
+                .onHeightChange { contentHeight = $0 }
                 .background(BottomTracker(atBottom: $atBottom))
             }
             .scrollIndicators(.never)
-            .frame(height: contentHeight > 0 ? min(contentHeight, Self.maxTranscriptHeight) : Self.maxTranscriptHeight)
+            .frame(height: contentHeight > 0 ? min(contentHeight, maxTranscriptHeight) : maxTranscriptHeight)
             .onAppear { proxy.scrollTo("content", anchor: .bottom) }
             .onChange(of: chat.messages.count) { _ in proxy.scrollTo("content", anchor: .bottom) }
             // Follow a streaming reply only while the reader is already at the bottom, so scrolling up to read sticks.
@@ -178,6 +181,16 @@ struct ChatView: View {
             return
         }
         dismiss()
+    }
+}
+
+private extension View {
+    func onHeightChange(_ action: @escaping (CGFloat) -> Void) -> some View {
+        background(GeometryReader { geometry in
+            Color.clear
+                .onAppear { action(geometry.size.height) }
+                .onChange(of: geometry.size.height) { action($0) }
+        })
     }
 }
 
