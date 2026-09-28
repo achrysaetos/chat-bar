@@ -12,33 +12,34 @@ It must run in a macOS shell on the user's Mac. A Linux VM or container cannot b
 ## Requirements
 
 - Xcode or the Command Line Tools (`swift`, `codesign`).
-- The terminal running the driver needs Accessibility (System Events keystrokes) and Screen Recording (`screencapture`) in System Settings > Privacy & Security. `doctor` reports the Accessibility grant. A screenshot showing only the wallpaper means Screen Recording is missing.
+- The terminal or agent app running the driver (for example Claude) needs Accessibility (System Events keystrokes) and Screen Recording (`screencapture`) in System Settings > Privacy & Security. Screen Recording takes effect only after that app restarts. `doctor` reports both grants. A screenshot showing only the wallpaper also means Screen Recording is missing.
 - A Venice key in the Keychain (service `chat-bar`, account `venice`) for anything that talks to the API. Never print it. `security find-generic-password -s chat-bar -a venice` without `-w` checks for it safely.
 
 ## Isolation
 
 There is exactly one instance per Mac. The hotkey is global and `~/Library/Application Support/ChatBar/history.json` is shared with the user's own copy. `launch` refuses if a ChatBar it did not start is running. Do not kill the user's copy. Ask them to quit it from its right-click menu.
 
-`launch` backs up the user's `history.json` and `cleanup` restores it, so test messages never leak into their real chat.
+`launch` backs up the user's `history.json` and their `local.chat-bar` settings (model, effort, search, system prompt), and `cleanup` restores both. Test messages and control changes never leak into their real setup. Anything a drive changes outside those two, such as the Keychain key or login items, is not restored.
 
 ## Helper
 
 All commands run from the repo root.
 
 ```sh
-.claude/skills/verify/chatbar.sh launch          # bundle.sh build, back up history, start build/ChatBar.app, wait for the status item
-.claude/skills/verify/chatbar.sh doctor          # read-only: our pid, stale build, Keychain key, Accessibility, history size
-.claude/skills/verify/chatbar.sh open            # press Option+Space, screenshot
-.claude/skills/verify/chatbar.sh click-icon      # left-click the menu bar icon, screenshot
+.claude/skills/verify/chatbar.sh launch          # bundle.sh build, back up history and settings, start build/ChatBar.app, wait for the status item
+.claude/skills/verify/chatbar.sh doctor          # read-only: our pid, stale build, Keychain key, Accessibility, Screen Recording, history size
+.claude/skills/verify/chatbar.sh open            # show the panel if hidden (never toggles it closed), print panel state, screenshot
+.claude/skills/verify/chatbar.sh click-icon      # left-click the menu bar icon (a toggle), print panel state, screenshot
 .claude/skills/verify/chatbar.sh ask "question"  # open, type, Return, wait for a saved assistant reply, screenshots
-.claude/skills/verify/chatbar.sh key esc         # press Esc (or: key return), screenshot
+.claude/skills/verify/chatbar.sh key esc         # press Esc (or: return, hotkey), print panel state, screenshot
+.claude/skills/verify/chatbar.sh pick "Medium" "Low"  # open the control menu titled "Medium" and choose "Low", screenshot
 .claude/skills/verify/chatbar.sh menu "Clear Chat"   # right-click the icon and pick an item, screenshot
 .claude/skills/verify/chatbar.sh history         # message count and the last message in history.json
 .claude/skills/verify/chatbar.sh shot label      # screenshot now
-.claude/skills/verify/chatbar.sh cleanup         # kill our pid only, restore history.json, keep evidence
+.claude/skills/verify/chatbar.sh cleanup         # kill our pid only, restore history.json and settings, keep evidence
 ```
 
-Ready means the status item exists in System Events (`menu bar item 1 of menu bar 2 of process "ChatBar"`). `launch` waits up to 10 seconds for it and prints `ready: pid N`.
+Ready means the status item exists in System Events (`menu bar item 1 of menu bar -1 of process "ChatBar"`). The status item's menu bar is the last one: `menu bar 2` on older macOS, `menu bar 1` on macOS 26. `launch` waits up to 10 seconds for it and prints `ready: pid N`.
 
 ## Doctor
 
@@ -48,7 +49,9 @@ Run `doctor` first, and again whenever a drive step behaves oddly. Any `FAIL` li
 
 Features live in [`features/`](features/README.md). Each file lists the user path, the driver commands, and the end state that proves it. Cover every path the feature file lists, not only the most convenient one.
 
-The panel is a nonactivating `NSPanel`. It does not appear in `windows of process "ChatBar"` reliably, so screenshots are the evidence of visibility. The panel hides when it loses key status, so any click on another app between steps closes it. Wait at least 0.5 seconds after opening before typing.
+The panel is a nonactivating `NSPanel`. `count windows of process "ChatBar"` is 1 while it shows and 0 while it is hidden, and `open`, `click-icon` and `key` print it as `panel: visible` or `panel: hidden`. The panel hides when it loses key status, so any other app taking focus between steps closes it, including the agent's own window. Run each drive step and its checks in one command.
+
+The panel's accessibility tree is `group 1 of window 1`: `text field 1` is the draft (`text field 2` is the instructions editor while it is open), the model, reasoning and search controls are `menu button`s titled with their current value, `button 1` is Instructions and `button 2` is New chat. Those two buttons have no title, so index them. AppleScript treats `before` and `after` as reserved words, so never use them as variable names in a probe.
 
 ## Evidence
 

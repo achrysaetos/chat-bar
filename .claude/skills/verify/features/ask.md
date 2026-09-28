@@ -29,7 +29,7 @@ chatbar.sh ask "Reply with the word pong"
 
 Persistence proof. Relaunch inside the same run, because `cleanup` restores the user's history. Run `kill $(cat .verify-state/pid)`, then `build/ChatBar.app/Contents/MacOS/ChatBar > .verify-state/app.log 2>&1 & echo $! > .verify-state/pid`, then `chatbar.sh open`. The transcript must still show the exchange.
 
-Error proof. The binary runs inside the bundle, so its defaults domain is `local.chat-bar`. Run `defaults write local.chat-bar model not-a-model`, then `chatbar.sh ask "hi"`. Expect a red API error with a Retry button in `ask-timeout-*.png`. `history` must end on `user: hi` because an empty failed reply is dropped. Always finish with `defaults delete local.chat-bar model`.
+Error proof. The binary runs inside the bundle, so its defaults domain is `local.chat-bar`. Run `defaults write local.chat-bar model not-a-model`, then `chatbar.sh ask "hi"`. Expect a red API error with a Retry button in `ask-timeout-*.png`. `history` must end on `user: hi` because an empty failed reply is dropped. `cleanup` restores the user's model setting.
 
 ## Gotchas
 
