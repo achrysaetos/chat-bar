@@ -20,6 +20,7 @@ struct ChatView: View {
                     .textFieldStyle(.plain)
                     .font(.system(size: 18))
                     .focused($focus, equals: .draft)
+                    .fixedSize(horizontal: false, vertical: true)
                     .onSubmit { if chat.submit(draft) { draft = "" } }
                 if chat.hasKey {
                     controls
@@ -111,6 +112,7 @@ struct ChatView: View {
             .textFieldStyle(.plain)
             .font(.callout)
             .lineLimit(1...5)
+            .fixedSize(horizontal: false, vertical: true)
             .focused($focus, equals: .instructions)
             .onSubmit {
                 editingInstructions = false
@@ -125,12 +127,16 @@ struct ChatView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 18) {
                     ForEach(chat.messages) { message in
-                        MessageRow(message: message, active: chat.isStreaming && message.id == chat.messages.last?.id)
+                        MessageRow(
+                            message: message,
+                            active: chat.isStreaming && message.id == chat.messages.last?.id,
+                            regenerate: regenerateAction(for: message)
+                        )
                     }
                     if case .failed(let reason) = chat.phase {
                         HStack {
                             Text(reason).foregroundStyle(.red)
-                            Button("Retry", action: chat.retry)
+                            Button("Retry", action: chat.regenerate)
                         }
                     }
                 }
@@ -152,6 +158,11 @@ struct ChatView: View {
             // Follow a streaming reply only while the reader is already at the bottom, so scrolling up to read sticks.
             .onChange(of: streamedLength) { _ in if atBottom { proxy.scrollTo("content", anchor: .bottom) } }
         }
+    }
+
+    private func regenerateAction(for message: Message) -> (@MainActor () -> Void)? {
+        guard message.id == chat.messages.last?.id, !chat.isStreaming else { return nil }
+        return chat.regenerate
     }
 
     private var streamedLength: Int {
@@ -216,6 +227,9 @@ private struct BottomTracker: NSViewRepresentable {
 private struct MessageRow: View {
     let message: Message
     let active: Bool
+    /// Set only on the last reply once it has finished.
+    let regenerate: (@MainActor () -> Void)?
+    @State private var hovering = false
 
     var body: some View {
         switch message.role {
@@ -238,8 +252,44 @@ private struct MessageRow: View {
                 } else if parts.thinking.isEmpty {
                     ProgressView().controlSize(.small)
                 }
+                if !active && !parts.answer.isEmpty {
+                    ReplyActions(text: parts.answer, regenerate: regenerate)
+                        .opacity(hovering || regenerate != nil ? 1 : 0)
+                }
+            }
+            .onHover { hovering = $0 }
+        }
+    }
+}
+
+/// Copy and Regenerate under a finished reply. The last reply always shows them, earlier ones on hover.
+private struct ReplyActions: View {
+    let text: String
+    let regenerate: (@MainActor () -> Void)?
+    @State private var copied = false
+
+    var body: some View {
+        HStack(spacing: 14) {
+            Button {
+                copyToPasteboard(text)
+                copied = true
+                Task {
+                    try? await Task.sleep(nanoseconds: 1_500_000_000)
+                    copied = false
+                }
+            } label: {
+                Label(copied ? "Copied" : "Copy", systemImage: copied ? "checkmark" : "doc.on.doc")
+            }
+            if let regenerate {
+                Button(action: regenerate) {
+                    Label("Regenerate", systemImage: "arrow.clockwise")
+                }
             }
         }
+        .buttonStyle(.borderless)
+        .labelStyle(.titleAndIcon)
+        .font(.system(size: 12))
+        .foregroundStyle(.secondary)
     }
 }
 

@@ -120,6 +120,11 @@ private enum Block {
     }
 }
 
+func copyToPasteboard(_ text: String) {
+    NSPasteboard.general.clearContents()
+    NSPasteboard.general.setString(text, forType: .string)
+}
+
 private struct CodeBlock: View {
     let code: String
     @State private var hovering = false
@@ -133,8 +138,7 @@ private struct CodeBlock: View {
             .background(Color.primary.opacity(0.05), in: RoundedRectangle(cornerRadius: 8, style: .continuous))
             .overlay(alignment: .topTrailing) {
                 Button {
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.setString(code, forType: .string)
+                    copyToPasteboard(code)
                 } label: {
                     Image(systemName: "doc.on.doc")
                 }

@@ -110,8 +110,9 @@ final class Chat: ObservableObject {
         return true
     }
 
-    func retry() {
-        guard case .failed = phase else { return }
+    /// Replaces the last reply with a new one. Also retries after a failed request.
+    func regenerate() {
+        guard !isStreaming, !messages.isEmpty else { return }
         if messages.last?.role == .assistant { messages.removeLast() }
         respond()
     }

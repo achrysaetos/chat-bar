@@ -13,6 +13,7 @@ The core loop. The user types, presses Return, and watches the assistant reply s
 - Markdown renders in replies: bold, italic, inline code and links, plus headings, bulleted and numbered lists (nested ones indent), block quotes, code blocks in a gray box with a copy button on hover, and tables. Try "Show a heading, a nested list, a code block and a 2x2 table".
 - Replies persist across quit and relaunch.
 - API errors show inline in red with a Retry button.
+- A finished reply has Copy (the reply as Markdown, then "Copied" for 1.5 seconds) and, on the last reply only, Regenerate, which replaces it with a new reply. Earlier replies show Copy on hover.
 
 ## How to get to it (user POV)
 
