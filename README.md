@@ -2,6 +2,8 @@
 
 A macOS menu bar app for chatting with models through the [Venice API](https://docs.venice.ai). Press Option+Space and a floating panel opens near the top of the screen, like Spotlight. Replies stream in as they arrive.
 
+<img src="docs/screenshot.png" alt="The ChatBar panel with the model, reasoning, search and instruction controls above a conversation" width="560">
+
 ## Quickstart
 
 Requires macOS 13 or later and Xcode or the Command Line Tools.
